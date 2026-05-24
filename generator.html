@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VIP Code Generator - Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-zinc-950 text-white min-h-screen flex items-center justify-center p-4">
+    <div class="bg-zinc-900 border border-emerald-500/30 p-8 rounded-3xl shadow-2xl max-w-md w-full">
+        <h2 class="text-2xl font-bold text-center mb-6 text-emerald-400">VIP Code Generator</h2>
+        
+        <div class="space-y-4">
+            <div>
+                <label class="text-xs font-bold text-zinc-400">Validity Days</label>
+                <input type="number" id="days" value="30" class="w-full bg-zinc-950 border border-zinc-800 p-3 rounded-lg mt-1 text-white">
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="text-xs font-bold text-zinc-400">Hours</label>
+                    <input type="number" id="hours" value="0" class="w-full bg-zinc-950 border border-zinc-800 p-3 rounded-lg mt-1 text-white">
+                </div>
+                <div>
+                    <label class="text-xs font-bold text-zinc-400">Minutes</label>
+                    <input type="number" id="minutes" value="0" class="w-full bg-zinc-950 border border-zinc-800 p-3 rounded-lg mt-1 text-white">
+                </div>
+            </div>
+            
+            <button onclick="generateVIP()" id="genBtn" class="w-full bg-emerald-600 hover:bg-emerald-500 py-3 rounded-xl font-bold mt-4 transition">Generate New Code</button>
+        </div>
+
+        <div id="resultBox" class="mt-6 hidden text-center">
+            <p class="text-xs text-zinc-400 mb-2">New VIP Code Created:</p>
+            <div class="bg-zinc-950 border border-emerald-500/50 p-4 rounded-xl font-mono text-xl text-emerald-400 select-all" id="newCode"></div>
+        </div>
+    </div>
+
+    <script>
+        //  Apps Script URL
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw-9MHtncvLNaUACoL0X7qxfQjj7Rf2beXPI_wFqaGbBFMSfSt5K9MPnRSCbyzTLpXEZQ/exec";
+
+        function generateVIP() {
+            const btn = document.getElementById('genBtn');
+            btn.innerText = 'Generating...';
+            btn.disabled = true;
+
+            const data = new URLSearchParams();
+            data.append('action', 'generate');
+            data.append('days', document.getElementById('days').value);
+            data.append('hours', document.getElementById('hours').value);
+            data.append('minutes', document.getElementById('minutes').value);
+
+            fetch(SCRIPT_URL, { method: 'POST', body: data })
+            .then(res => res.json())
+            .then(result => {
+                if(result.status === 'success') {
+                    document.getElementById('newCode').innerText = result.code;
+                    document.getElementById('resultBox').classList.remove('hidden');
+                }
+            })
+            .catch(err => alert("Error generating code!"))
+            .finally(() => {
+                btn.innerText = 'Generate New Code';
+                btn.disabled = false;
+            });
+        }
+    </script>
+</body>
+</html>
